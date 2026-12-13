@@ -225,7 +225,7 @@ Environment minimum:
 | `DATABASE_PATH` | `/app/data/mercato.db` |
 | `CRON_SECRET` | opsional, untuk `/api/cron/refresh` |
 
-- **Railway:** New Project → Deploy from GitHub → tambahkan Volume dengan mount `/app/data` → isi env di atas.
+- **Railway:** New Project → Deploy from GitHub → tambahkan Volume dengan mount `/app/data` → isi env di atas. `railway.json` mewajibkan volume tersebut dan memakai health check `/api/health`.
 - **Render:** New → Blueprint → repo ini (`render.yaml`) → isi secret. Disk 1 GB terpasang di `/app/data`; disk memerlukan plan berbayar.
 - **Health check:** `/api/health`.
 - Database dibuat dan di-seed pada request pertama. Untuk demo publik dengan akun contoh, set `MERCATO_SEED_DEMO=true`; untuk produksi normal biarkan `false`.
