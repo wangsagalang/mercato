@@ -214,16 +214,16 @@ Repo menyertakan `data/demo.db` (snapshot dataset contoh) dan aplikasi bisa berj
 
 | Variabel | Nilai |
 |---|---|
-| `MERCATO_READ_ONLY` | `true` |
-| `DATABASE_PATH` | `data/demo.db` |
-| `NEXT_PUBLIC_SITE_URL` | URL HTTPS Vercel |
-| `TRUST_PROXY` | `true` |
-| `MERCATO_REQUIRE_API_KEY` | `false` |
+| `MERCATO_READ_ONLY` | `true` (wajib) |
+| `NEXT_PUBLIC_SITE_URL` | opsional; fallback otomatis ke domain Vercel |
+| `DATABASE_PATH` | opsional; default `data/demo.db` |
+
+`TRUST_PROXY` dan `MERCATO_REQUIRE_API_KEY` tidak diperlukan di mode read-only (tidak ada rate limit atau key). Database demo selalu ikut di-trace ke function; set `MERCATO_READ_ONLY=true` untuk mengaktifkan mode ini.
 
 Yang aktif: beranda, ikhtisar, harga, detail, bandingkan, intelijen, asisten, dan API baca.
 Yang nonaktif: login, register, laporan komunitas, admin, alert, dan impor.
 
-Di Vercel: import repo, pilih Node 22.x, lalu isi env di atas (termasuk saat build agar `outputFileTracingIncludes` membawa database). Health check: `/api/health`. Snapshot data tidak bertambah; banner tanggal akan menandai data sebagai histori.
+Di Vercel: import repo, pilih Node 22.x, lalu isi `MERCATO_READ_ONLY=true` (env lain opsional). Health check: `/api/health`. Snapshot data tidak bertambah; banner tanggal akan menandai data sebagai histori.
 
 ```bash
 docker build -t mercato .

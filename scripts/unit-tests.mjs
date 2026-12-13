@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { parseCsv, parseDateId, parsePriceId, normalizeHeaders } from "../src/lib/csv.ts";
 import { commoditySearchScore, searchCommodities } from "../src/lib/search.ts";
 import { safeRedirectPath } from "../src/lib/redirects.ts";
-import { apiKeyRequired, assertDeployConfig, demoMode, readOnlyMode } from "../src/lib/config.ts";
+import { apiKeyRequired, assertDeployConfig, demoMode, readOnlyMode, siteUrl } from "../src/lib/config.ts";
 import { hashPasswordAsync, verifyPasswordAsync } from "../src/lib/password.ts";
 import { passwordSchema } from "../src/lib/validation.ts";
 
@@ -105,6 +105,16 @@ await test("config: read-only mode is explicit", () => {
   assert.equal(readOnlyMode({}), false);
   assert.equal(readOnlyMode({ MERCATO_READ_ONLY: "true" }), true);
   assert.equal(readOnlyMode({ MERCATO_READ_ONLY: "false" }), false);
+  assert.equal(apiKeyRequired({ NODE_ENV: "production", MERCATO_READ_ONLY: "true" }), false);
+});
+
+await test("config: site URL falls back to the Vercel domain", () => {
+  assert.equal(siteUrl({ NEXT_PUBLIC_SITE_URL: "https://a.example" }), "https://a.example");
+  assert.equal(
+    siteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "mercato-galer1.vercel.app" }),
+    "https://mercato-galer1.vercel.app",
+  );
+  assert.equal(siteUrl({}), "http://localhost:3000");
 });
 
 await test("password: async hash and verify", async () => {

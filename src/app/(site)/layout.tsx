@@ -1,6 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { getDataHealth } from "@/lib/queries";
-import { readOnlyMode } from "@/lib/config";
+import { readOnlyMode, siteUrl } from "@/lib/config";
 import { SiteHeader } from "@/components/site/header";
 import { Ticker } from "@/components/site/ticker";
 import { SiteFooter } from "@/components/site/footer";

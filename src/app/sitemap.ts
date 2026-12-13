@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getCommodities, getSummary } from "@/lib/queries";
+import { siteUrl } from "@/lib/config";
 
 // Read the env at request time, not when the build prerenders this route.
 export const dynamic = "force-dynamic";
 
-const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const base = siteUrl();
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = getSummary().latest_date ?? new Date().toISOString();

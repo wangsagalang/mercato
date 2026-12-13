@@ -9,9 +9,18 @@ function isLocalUrl(url: string): boolean {
  * Set MERCATO_REQUIRE_API_KEY=true/false to override explicitly.
  */
 export function apiKeyRequired(env: Env = process.env): boolean {
+  if (readOnlyMode(env)) return false;
   if (env.MERCATO_REQUIRE_API_KEY === "true") return true;
   if (env.MERCATO_REQUIRE_API_KEY === "false") return false;
   return env.NODE_ENV === "production";
+}
+
+/** Public site URL, with a Vercel-provided fallback for preview/production. */
+export function siteUrl(env: Env = process.env): string {
+  const explicit = (env.NEXT_PUBLIC_SITE_URL ?? "").trim();
+  if (explicit) return explicit;
+  const vercel = (env.VERCEL_PROJECT_PRODUCTION_URL ?? env.VERCEL_URL ?? "").trim();
+  return vercel ? `https://${vercel}` : "http://localhost:3000";
 }
 
 /**
@@ -38,6 +47,9 @@ export function readOnlyMode(env: Env = process.env): boolean {
  */
 export function assertDeployConfig(env: Env = process.env): void {
   if (env.NODE_ENV !== "production") return;
+  // Read-only portfolio mode has no writes and no rate limits, so a missing
+  // proxy/API-key setting must not take the whole demo down.
+  if (readOnlyMode(env)) return;
 
   const site = (env.NEXT_PUBLIC_SITE_URL ?? "").trim();
   // Unset must fail loudly: it silently produced localhost metadata and

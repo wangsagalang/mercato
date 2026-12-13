@@ -11,7 +11,9 @@ const globalForDb = globalThis as unknown as {
 };
 
 export function dbPath(): string {
-  return process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "mercato.db");
+  if (process.env.DATABASE_PATH) return process.env.DATABASE_PATH;
+  const file = readOnlyMode() ? "demo.db" : "mercato.db";
+  return path.join(process.cwd(), "data", file);
 }
 
 /**

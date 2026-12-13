@@ -4,7 +4,8 @@ node_modules
 .github
 .opencode
 .agents
-data
+data/*
+!data/demo.db
 screenshots
 playwright-report
 .env

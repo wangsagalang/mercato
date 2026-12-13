@@ -17,8 +17,7 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   output: process.env.VERCEL ? undefined : "standalone",
-  outputFileTracingIncludes:
-    process.env.MERCATO_READ_ONLY === "true" ? { "/**": ["./data/demo.db"] } : undefined,
+  outputFileTracingIncludes: { "/**": ["./data/demo.db"] },
   poweredByHeader: false,
   serverExternalPackages: ["node:sqlite"],
   experimental: {

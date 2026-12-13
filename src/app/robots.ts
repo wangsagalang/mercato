@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/config";
 
 // Read the env at request time, not when the build prerenders this route.
 export const dynamic = "force-dynamic";
 
-const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const base = siteUrl();
 
 export default function robots(): MetadataRoute.Robots {
   return {
