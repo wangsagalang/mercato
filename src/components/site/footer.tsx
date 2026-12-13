@@ -33,7 +33,7 @@ const columns = [
   },
 ];
 
-export function SiteFooter({ isStaff = false }: { isStaff?: boolean }) {
+export function SiteFooter({ isStaff = false, readOnly = false }: { isStaff?: boolean; readOnly?: boolean }) {
   return (
     <footer className="mt-16 rounded-t-[2rem] bg-band text-ivory">
       <div className="container-page py-14">
@@ -55,7 +55,11 @@ export function SiteFooter({ isStaff = false }: { isStaff?: boolean }) {
               </p>
               <ul className="space-y-2.5">
                 {column.links
-                  .filter((link) => link.href !== "/admin" || isStaff)
+                  .filter(
+                    (link) =>
+                      (link.href !== "/admin" || isStaff) &&
+                      (!readOnly || (link.href !== "/login" && link.href !== "/register")),
+                  )
                   .map((link) => (
                   <li key={link.href + link.label}>
                     <Link
@@ -80,7 +84,9 @@ export function SiteFooter({ isStaff = false }: { isStaff?: boolean }) {
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-[11px] text-ivory/35">
             <span>© 2026 MERCATO. Seluruh hak atas merek dan desain.</span>
-            <span>Dibangun untuk pasar Indonesia · IDR · Asia/Jakarta</span>
+            <span>
+              {readOnly ? "Mode demo read-only · data contoh" : "Dibangun untuk pasar Indonesia · IDR · Asia/Jakarta"}
+            </span>
           </div>
         </div>
       </div>

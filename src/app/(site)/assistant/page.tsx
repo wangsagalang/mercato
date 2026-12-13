@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { AssistantConsole } from "@/components/assistant/console";
 import { DemoNotice } from "@/components/demo-notice";
 import { getCurrentUser } from "@/lib/auth";
+import { readOnlyMode } from "@/lib/config";
 import { getConversation, getConversations } from "@/lib/queries";
 import { answerQuestion } from "@/lib/assistant";
 import type { AssistantAnswer } from "@/lib/assistant-types";
@@ -49,6 +50,7 @@ export default async function AssistantPage({
   const questionParam = typeof params.q === "string" ? params.q : "";
   const conversationParam = typeof params.conversation === "string" ? params.conversation : "";
   const user = await getCurrentUser();
+  const readOnly = readOnlyMode();
 
   let initialAnswer: AssistantAnswer | undefined;
   let initialQuestion: string | undefined;
@@ -98,6 +100,7 @@ export default async function AssistantPage({
             initialQuestion={initialQuestion}
             initialConversationId={initialConversationId}
             isLoggedIn={Boolean(user)}
+            readOnly={readOnly}
           />
 
           <div className="mt-4 grid gap-4 border border-line bg-surface p-5 sm:grid-cols-3">
@@ -141,7 +144,14 @@ export default async function AssistantPage({
               </div>
               {user && <Badge tone="outline">{conversations.length}</Badge>}
             </div>
-            {user ? (
+            {readOnly ? (
+              <div className="px-5 py-5">
+                <p className="text-[11px] leading-relaxed text-muted">
+                  Mode demo read-only: riwayat percakapan tidak disimpan. Pertanyaan tetap dihitung
+                  dari dataset yang sama.
+                </p>
+              </div>
+            ) : user ? (
               <div className="divide-y divide-line">
                 {conversations.map((conversation) => (
                   <Link

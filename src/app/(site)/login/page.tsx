@@ -2,10 +2,11 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { LoginForm } from "@/components/auth/login-form";
+import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { getCurrentUser } from "@/lib/auth";
 import { getSummary } from "@/lib/queries";
-import { demoMode } from "@/lib/config";
+import { demoMode, readOnlyMode } from "@/lib/config";
 import { formatNumber } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,25 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   const next = typeof params.next === "string" ? params.next : "/dashboard";
+  if (readOnlyMode()) {
+    return (
+      <div className="container-page py-12 md:py-16">
+        <p className="label-xs text-accent">Mode demo read-only</p>
+        <h1 className="display mt-2 max-w-2xl text-[clamp(34px,4.4vw,52px)]">
+          Login dinonaktifkan.
+        </h1>
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
+          Situs ini adalah demo portofolio read-only. Semua halaman harga, perbandingan, intelijen,
+          dan asisten bisa dibuka tanpa akun. Fitur tulis seperti login, laporan komunitas, dan admin
+          dinonaktifkan.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <ButtonLink href="/overview">Lihat ikhtisar</ButtonLink>
+          <ButtonLink href="/prices" variant="outline">Jelajahi harga</ButtonLink>
+        </div>
+      </div>
+    );
+  }
   const user = await getCurrentUser();
   if (user) redirect(next.startsWith("/") ? next : "/dashboard");
   const summary = getSummary();

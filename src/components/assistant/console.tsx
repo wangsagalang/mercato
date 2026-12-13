@@ -20,11 +20,13 @@ export function AssistantConsole({
   initialQuestion,
   initialConversationId,
   isLoggedIn,
+  readOnly = false,
 }: {
   initialAnswer?: AssistantActionResult["answer"];
   initialQuestion?: string;
   initialConversationId?: string;
   isLoggedIn: boolean;
+  readOnly?: boolean;
 }) {
   const [state, formAction, pending] = useActionState<AssistantActionResult, FormData>(
     askAssistantAction,
@@ -131,7 +133,7 @@ export function AssistantConsole({
           {state.error && <p className="mt-2 text-[11px] text-danger">{state.error}</p>}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
             <span>Jawaban dihitung dari database MERCATO, bukan generasi bebas.</span>
-            <span>{isLoggedIn ? "Riwayat aktif" : "Masuk untuk menyimpan riwayat"}</span>
+            <span>{readOnly ? "Riwayat dinonaktifkan (demo)" : isLoggedIn ? "Riwayat aktif" : "Masuk untuk menyimpan riwayat"}</span>
           </div>
         </form>
 

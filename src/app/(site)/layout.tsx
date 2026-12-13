@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { getDataHealth } from "@/lib/queries";
+import { readOnlyMode } from "@/lib/config";
 import { SiteHeader } from "@/components/site/header";
 import { Ticker } from "@/components/site/ticker";
 import { SiteFooter } from "@/components/site/footer";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   const health = getDataHealth();
+  const readOnly = readOnlyMode();
   const todayLabel = new Intl.DateTimeFormat("id-ID", {
     weekday: "long",
     day: "numeric",
@@ -29,6 +31,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteHeader
         user={user ? { full_name: user.full_name, role: user.role } : null}
         todayLabel={todayLabel}
+        readOnly={readOnly}
       />
       <Ticker />
       {health.isStale && (
@@ -39,14 +42,16 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               {health.daysOld !== null ? ` (${health.daysOld} hari lalu)` : ""}. Angka ditampilkan
               sebagai histori, bukan harga hari ini.
             </p>
-            <span className="text-[11px] uppercase tracking-[0.1em] text-warning/80">
-              Admin: perbarui data melalui impor atau seed
-            </span>
+            {!readOnly && (
+              <span className="text-[11px] uppercase tracking-[0.1em] text-warning/80">
+                Admin: perbarui data melalui impor atau seed
+              </span>
+            )}
           </div>
         </div>
       )}
       <main id="main-content" className="flex-1">{children}</main>
-      <SiteFooter isStaff={user?.role === "admin" || user?.role === "moderator"} />
+      <SiteFooter isStaff={user?.role === "admin" || user?.role === "moderator"} readOnly={readOnly} />
     </div>
   );
 }

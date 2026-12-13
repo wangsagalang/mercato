@@ -25,6 +25,14 @@ export function demoMode(env: Env = process.env): boolean {
 }
 
 /**
+ * Portfolio mode: open a bundled demo database read-only and disable writes.
+ * Used for serverless hosts without a persistent disk.
+ */
+export function readOnlyMode(env: Env = process.env): boolean {
+  return env.MERCATO_READ_ONLY === "true";
+}
+
+/**
  * Refuse to start a public production deployment with ambiguous security
  * settings. Local production (localhost) is left alone so demos keep working.
  */

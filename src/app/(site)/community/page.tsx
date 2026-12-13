@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { DemoNotice } from "@/components/demo-notice";
 import { CommunityForm } from "@/components/community/community-form";
 import { getCurrentUser } from "@/lib/auth";
+import { readOnlyMode } from "@/lib/config";
 import {
   getContributorStats,
   getCommodities,
@@ -112,7 +113,12 @@ export default async function CommunityPage() {
 
         <div className="mt-8 grid gap-8 lg:grid-cols-12">
           <div className="space-y-8 lg:col-span-8">
-            <CommunityForm commodities={commodities} markets={markets} loggedIn={Boolean(user)} />
+            <CommunityForm
+              commodities={commodities}
+              markets={markets}
+              loggedIn={Boolean(user)}
+              readOnly={readOnlyMode()}
+            />
 
             {user && (
               <section>

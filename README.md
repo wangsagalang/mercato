@@ -10,7 +10,7 @@ Versi ini adalah **MVP yang berjalan end-to-end** dengan database lokal, data co
 
 ## 1. Menjalankan aplikasi
 
-**Prasyarat:** Node.js **22.5+** (diuji pada Node 26). Database memakai modul bawaan `node:sqlite`, sehingga tidak perlu Docker, Postgres, atau service eksternal.
+**Prasyarat:** Node.js **22.13+** (diuji pada Node 26). Database memakai modul bawaan `node:sqlite`, sehingga tidak perlu Docker, Postgres, atau service eksternal.
 
 ```bash
 npm install
@@ -206,7 +206,24 @@ Catatan: ini bukan hardening produksi penuh. Sebelum deploy publik, tambahkan CS
 
 ## 9. Deploy (Docker, Railway, Render)
 
-Build ini memakai SQLite dan menyimpan bukti laporan di disk. Deploy sebagai **satu proses Node dengan volume persisten**. Vercel/serverless tanpa disk tulis tidak didukung.
+Build ini memakai SQLite dan menyimpan bukti laporan di disk. Deploy sebagai **satu proses Node dengan volume persisten**. Vercel/serverless tanpa disk tulis tidak didukung untuk aplikasi penuh.
+
+### Demo read-only di Vercel (portofolio)
+
+Repo menyertakan `data/demo.db` (snapshot dataset contoh) dan aplikasi bisa berjalan read-only di Vercel:
+
+| Variabel | Nilai |
+|---|---|
+| `MERCATO_READ_ONLY` | `true` |
+| `DATABASE_PATH` | `data/demo.db` |
+| `NEXT_PUBLIC_SITE_URL` | URL HTTPS Vercel |
+| `TRUST_PROXY` | `true` |
+| `MERCATO_REQUIRE_API_KEY` | `false` |
+
+Yang aktif: beranda, ikhtisar, harga, detail, bandingkan, intelijen, asisten, dan API baca.
+Yang nonaktif: login, register, laporan komunitas, admin, alert, dan impor.
+
+Di Vercel: import repo, pilih Node 22.x, lalu isi env di atas (termasuk saat build agar `outputFileTracingIncludes` membawa database). Health check: `/api/health`. Snapshot data tidak bertambah; banner tanggal akan menandai data sebagai histori.
 
 ```bash
 docker build -t mercato .

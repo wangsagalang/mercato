@@ -20,9 +20,11 @@ const links = [
 export function SiteHeader({
   user,
   todayLabel,
+  readOnly = false,
 }: {
   user: { full_name: string; role: string } | null;
   todayLabel: string;
+  readOnly?: boolean;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -79,6 +81,10 @@ export function SiteHeader({
               <span className="hidden sm:block">{user.full_name.split(" ")[0]}</span>
               <LayoutDashboard className="h-3.5 w-3.5 text-muted sm:hidden" />
             </Link>
+          ) : readOnly ? (
+            <span className="hidden rounded-full bg-fg/[0.06] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted sm:inline">
+              Demo
+            </span>
           ) : (
             <div className="hidden items-center gap-1 sm:flex">
               <Link href="/login" className="rounded-full px-3 py-2 text-[13px] font-medium text-accent hover:bg-fg/5">
@@ -130,6 +136,10 @@ export function SiteHeader({
                 >
                   Dashboard
                 </Link>
+              ) : readOnly ? (
+                <p className="px-2 py-2 text-[12px] leading-relaxed text-muted">
+                  Mode demo read-only. Login, laporan, dan admin dinonaktifkan.
+                </p>
               ) : (
                 <>
                   <Link

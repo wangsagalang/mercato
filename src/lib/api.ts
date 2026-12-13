@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "./db";
 import { sha256 } from "./password";
 import { checkRateLimit, getClientIp } from "./security";
-import { apiKeyRequired } from "./config";
+import { apiKeyRequired, readOnlyMode } from "./config";
 
 export const API_NOTE =
   "Dataset demonstrasi MERCATO. Bukan kutipan harga resmi terkini. Setiap observasi menyertakan sumber dan tanggal.";
@@ -85,14 +85,17 @@ export async function authorizeApi(request: Request): Promise<AuthResult> {
   }
 
   const limit = raw ? 300 : 60;
-  const throttle = checkRateLimit(rateKey, limit, 60_000);
-  if (!throttle.ok) {
-    return {
-      ok: false,
-      response: apiError("Batas permintaan terlampaui.", 429, {
-        retry_after_seconds: throttle.retryAfterSeconds,
-      }),
-    };
+  // Read-only portfolio mode has no writable rate-limit table.
+  if (!readOnlyMode()) {
+    const throttle = checkRateLimit(rateKey, limit, 60_000);
+    if (!throttle.ok) {
+      return {
+        ok: false,
+        response: apiError("Batas permintaan terlampaui.", 429, {
+          retry_after_seconds: throttle.retryAfterSeconds,
+        }),
+      };
+    }
   }
 
   return { ok: true, keyName, limit };

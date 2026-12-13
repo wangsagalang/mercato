@@ -16,7 +16,9 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  output: process.env.VERCEL ? undefined : "standalone",
+  outputFileTracingIncludes:
+    process.env.MERCATO_READ_ONLY === "true" ? { "/**": ["./data/demo.db"] } : undefined,
   poweredByHeader: false,
   serverExternalPackages: ["node:sqlite"],
   experimental: {

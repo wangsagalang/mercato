@@ -1,13 +1,34 @@
 import { redirect } from "next/navigation";
 import { RegisterForm } from "@/components/auth/register-form";
+import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { getCurrentUser } from "@/lib/auth";
+import { readOnlyMode } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Daftar" };
 
 export default async function RegisterPage() {
+  if (readOnlyMode()) {
+    return (
+      <div className="container-page py-12 md:py-16">
+        <p className="label-xs text-accent">Mode demo read-only</p>
+        <h1 className="display mt-2 max-w-2xl text-[clamp(34px,4.4vw,52px)]">
+          Pendaftaran dinonaktifkan.
+        </h1>
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
+          Demo portofolio ini tidak menyimpan akun baru. Anda tetap bisa membuka seluruh data harga,
+          perbandingan pasar, intelijen, dan asisten tanpa masuk.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <ButtonLink href="/overview">Lihat ikhtisar</ButtonLink>
+          <ButtonLink href="/prices" variant="outline">Jelajahi harga</ButtonLink>
+        </div>
+      </div>
+    );
+  }
+
   const user = await getCurrentUser();
   if (user) redirect("/dashboard");
 

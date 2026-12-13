@@ -4,6 +4,7 @@ import path from "node:path";
 import { SCHEMA } from "./schema";
 import { seedDatabase } from "./seed";
 import { addDays, todayWIB } from "./format";
+import { readOnlyMode } from "./config";
 
 const globalForDb = globalThis as unknown as {
   __mercatoDb?: DatabaseSync;
@@ -59,7 +60,15 @@ function createDb(): DatabaseSync {
 
 export function getDb(): DatabaseSync {
   if (!globalForDb.__mercatoDb) {
-    globalForDb.__mercatoDb = createDb();
+    if (readOnlyMode()) {
+      const file = dbPath();
+      if (!fs.existsSync(file)) {
+        throw new Error(`Demo database not found at ${file}. Set DATABASE_PATH to the bundled demo DB.`);
+      }
+      globalForDb.__mercatoDb = new DatabaseSync(file, { readOnly: true });
+    } else {
+      globalForDb.__mercatoDb = createDb();
+    }
   }
   return globalForDb.__mercatoDb;
 }

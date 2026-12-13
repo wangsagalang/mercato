@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Change } from "@/components/ui/change";
 import { DemoNotice } from "@/components/demo-notice";
 import { PriceChart } from "@/components/charts/price-chart";
+import { readOnlyMode } from "@/lib/config";
 import { formatDate, formatIDR, formatNumber } from "@/lib/format";
 import {
   getCommodityMarketLatest,
@@ -87,6 +88,7 @@ export default function LandingPage() {
   const summary = getSummary();
   const snapshots = getCommoditySnapshots();
   const highlighted = getHighlights();
+  const readOnly = readOnlyMode();
   const spotlight = snapshots.find((s) => s.slug === "cabai-rawit-merah") ?? snapshots[0];
   const series = spotlight ? getCommoditySeries(spotlight.id, 30) : [];
   const markets = spotlight
@@ -448,12 +450,14 @@ export default function LandingPage() {
             >
               Jelajahi harga <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-            <Link
-              href="/register"
-              className="inline-flex h-11 items-center rounded-full border border-ivory/25 px-5 text-[13.5px] font-semibold text-ivory transition-colors hover:bg-ivory/10"
-            >
-              Buat akun
-            </Link>
+            {!readOnly && (
+              <Link
+                href="/register"
+                className="inline-flex h-11 items-center rounded-full border border-ivory/25 px-5 text-[13.5px] font-semibold text-ivory transition-colors hover:bg-ivory/10"
+              >
+                Buat akun
+              </Link>
+            )}
           </div>
         </div>
       </section>

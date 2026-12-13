@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { DemoNotice } from "@/components/demo-notice";
 import { getCommodities } from "@/lib/queries";
+import { readOnlyMode } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -90,12 +91,20 @@ export default function ApiDocsPage() {
                 <code className="font-mono">MERCATO_REQUIRE_API_KEY=false</code> diset eksplisit.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
-                <Link href="/admin/api-keys" className="inline-flex items-center gap-1 text-[11.5px] font-medium text-accent hover:underline">
-                  Kelola API key <ArrowUpRight className="h-3 w-3" />
-                </Link>
-                <Link href="/login?next=%2Fadmin%2Fapi-keys" className="inline-flex items-center gap-1 text-[11.5px] text-muted hover:text-fg">
-                  Masuk sebagai admin
-                </Link>
+                {readOnlyMode() ? (
+                  <p className="text-[11.5px] text-muted">
+                    Mode demo read-only: API dapat diakses tanpa key; pembuatan key dinonaktifkan.
+                  </p>
+                ) : (
+                  <>
+                    <Link href="/admin/api-keys" className="inline-flex items-center gap-1 text-[11.5px] font-medium text-accent hover:underline">
+                      Kelola API key <ArrowUpRight className="h-3 w-3" />
+                    </Link>
+                    <Link href="/login?next=%2Fadmin%2Fapi-keys" className="inline-flex items-center gap-1 text-[11.5px] text-muted hover:text-fg">
+                      Masuk sebagai admin
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </section>

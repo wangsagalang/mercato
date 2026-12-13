@@ -1,6 +1,5 @@
 import { Info } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatDate, todayWIB } from "@/lib/format";
 
 export function DemoNotice({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
@@ -19,8 +18,7 @@ export function DemoNotice({ className, compact = false }: { className?: string;
           <>
             Seluruh harga pada versi ini dihasilkan dari seed data contoh yang terstruktur untuk
             memperlihatkan kemampuan platform — bukan kutipan resmi harga pasar terkini. Setiap baris
-            tetap menyertakan sumber, tanggal observasi, dan status verifikasi. Diperbarui{" "}
-            {formatDate(todayWIB())}.
+            tetap menyertakan sumber, tanggal observasi, dan status verifikasi.
           </>
         )}
       </p>

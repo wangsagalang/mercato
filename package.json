@@ -5,7 +5,7 @@
   "type": "module",
   "description": "MERCATO — Local Market Intelligence Platform",
   "engines": {
-    "node": ">=22.5"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "next dev",

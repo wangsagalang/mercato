@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { parseCsv, parseDateId, parsePriceId, normalizeHeaders } from "../src/lib/csv.ts";
 import { commoditySearchScore, searchCommodities } from "../src/lib/search.ts";
 import { safeRedirectPath } from "../src/lib/redirects.ts";
-import { apiKeyRequired, assertDeployConfig, demoMode } from "../src/lib/config.ts";
+import { apiKeyRequired, assertDeployConfig, demoMode, readOnlyMode } from "../src/lib/config.ts";
 import { hashPasswordAsync, verifyPasswordAsync } from "../src/lib/password.ts";
 import { passwordSchema } from "../src/lib/validation.ts";
 
@@ -99,6 +99,12 @@ await test("config: demo seeding is off in production unless opted in", () => {
   assert.equal(demoMode({ NODE_ENV: "production" }), false);
   assert.equal(demoMode({ NODE_ENV: "production", MERCATO_SEED_DEMO: "true" }), true);
   assert.equal(demoMode({ NODE_ENV: "development", MERCATO_SEED_DEMO: "false" }), false);
+});
+
+await test("config: read-only mode is explicit", () => {
+  assert.equal(readOnlyMode({}), false);
+  assert.equal(readOnlyMode({ MERCATO_READ_ONLY: "true" }), true);
+  assert.equal(readOnlyMode({ MERCATO_READ_ONLY: "false" }), false);
 });
 
 await test("password: async hash and verify", async () => {

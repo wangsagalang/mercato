@@ -5,6 +5,7 @@ build
 .opencode
 .agents
 data/*.db
+!data/demo.db
 data/*.db-journal
 data/*.db-wal
 data/*.db-shm

@@ -17,10 +17,12 @@ export function CommunityForm({
   commodities,
   markets,
   loggedIn,
+  readOnly = false,
 }: {
   commodities: Option[];
   markets: Option[];
   loggedIn: boolean;
+  readOnly?: boolean;
 }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(
     submitCommunityPriceAction,
@@ -96,18 +98,27 @@ export function CommunityForm({
         <p className="label-xs text-accent">Kontribusi</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <h2 className="display text-[clamp(24px,3vw,32px)]">Masuk untuk mengirim laporan.</h2>
+            <h2 className="display text-[clamp(24px,3vw,32px)]">
+              {readOnly ? "Mode demo: laporan dinonaktifkan." : "Masuk untuk mengirim laporan."}
+            </h2>
             <p className="mt-2 max-w-md text-[13px] leading-relaxed text-muted">
-              Kontribusi harga memerlukan akun agar laporan dapat ditelusuri dan dimoderasi. Anda
-              tetap dapat melihat data publik tanpa masuk.
+              {readOnly
+                ? "Laporan komunitas yang sudah ada tetap bisa dilihat. Pengiriman laporan baru dinonaktifkan karena demo ini berjalan read-only."
+                : "Kontribusi harga memerlukan akun agar laporan dapat ditelusuri dan dimoderasi. Anda tetap dapat melihat data publik tanpa masuk."}
             </p>
           </div>
-          <a
-            href="/login?next=%2Fcommunity"
-            className="inline-flex h-11 shrink-0 items-center rounded-full bg-primary px-5 text-[13px] font-semibold text-ivory transition-colors hover:bg-primary-strong"
-          >
-            Masuk atau daftar
-          </a>
+          {readOnly ? (
+            <span className="inline-flex h-11 shrink-0 items-center rounded-full bg-fg/[0.06] px-5 text-[12px] font-semibold uppercase tracking-[0.06em] text-muted">
+              Read-only
+            </span>
+          ) : (
+            <a
+              href="/login?next=%2Fcommunity"
+              className="inline-flex h-11 shrink-0 items-center rounded-full bg-primary px-5 text-[13px] font-semibold text-ivory transition-colors hover:bg-primary-strong"
+            >
+              Masuk atau daftar
+            </a>
+          )}
         </div>
       </section>
     );
