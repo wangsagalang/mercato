@@ -204,9 +204,35 @@ Catatan: ini bukan hardening produksi penuh. Sebelum deploy publik, tambahkan CS
 
 ---
 
-## 9. Langkah produksi yang disarankan
+## 9. Deploy (Docker, Railway, Render)
 
-> Deploy sebagai satu proses Node 22.5+ dengan volume persisten untuk folder `data/` (database dan bukti laporan). Serverless tanpa disk tulis tidak cocok untuk build ini. Isi `NEXT_PUBLIC_SITE_URL` sebelum `npm run build`. Database dibuat dan di-seed otomatis pada request pertama.
+Build ini memakai SQLite dan menyimpan bukti laporan di disk. Deploy sebagai **satu proses Node dengan volume persisten**. Vercel/serverless tanpa disk tulis tidak didukung.
+
+```bash
+docker build -t mercato .
+docker run -p 3000:3000 -v mercato-data:/app/data --env-file .env.production mercato
+```
+
+Environment minimum:
+
+| Variabel | Nilai |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | URL publik HTTPS |
+| `MERCATO_ADMIN_EMAIL` | email admin pertama |
+| `MERCATO_ADMIN_PASSWORD` | sandi kuat (8+ karakter, huruf + angka) |
+| `TRUST_PROXY` | `true` (Railway/Render berada di belakang proxy) |
+| `MERCATO_REQUIRE_API_KEY` | `true` (atau `false` bila API memang publik) |
+| `DATABASE_PATH` | `/app/data/mercato.db` |
+| `CRON_SECRET` | opsional, untuk `/api/cron/refresh` |
+
+- **Railway:** New Project → Deploy from GitHub → tambahkan Volume dengan mount `/app/data` → isi env di atas.
+- **Render:** New → Blueprint → repo ini (`render.yaml`) → isi secret. Disk 1 GB terpasang di `/app/data`; disk memerlukan plan berbayar.
+- **Health check:** `/api/health`.
+- Database dibuat dan di-seed pada request pertama. Untuk demo publik dengan akun contoh, set `MERCATO_SEED_DEMO=true`; untuk produksi normal biarkan `false`.
+
+---
+
+## 10. Langkah produksi yang disarankan
 
 1. Pindahkan schema ke PostgreSQL/Supabase + RLS, pertahankan constraint unik & index.
 2. Verifikasi akses resmi Panel Harga Pangan/PIHPS, bangun connector dengan retry + logging.
@@ -219,6 +245,6 @@ Catatan: ini bukan hardening produksi penuh. Sebelum deploy publik, tambahkan CS
 
 ---
 
-## 10. Lisensi & atribusi
+## 11. Lisensi & atribusi
 
 Kode demo ini dibuat untuk perencanaan produk MERCATO. Data contoh tidak boleh dipublikasikan sebagai data resmi. Nama sumber (Panel Harga Pangan, PIHPS Bank Indonesia) digunakan untuk menggambarkan arsitektur integrasi, bukan klaim kemitraan atau ketersediaan API.

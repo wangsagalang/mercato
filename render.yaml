@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: mercato
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: MERCATO_ADMIN_EMAIL
+        sync: false
+      - key: MERCATO_ADMIN_PASSWORD
+        sync: false
+      - key: MERCATO_SEED_DEMO
+        value: "false"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: MERCATO_REQUIRE_API_KEY
+        value: "true"
+      - key: DATABASE_PATH
+        value: /app/data/mercato.db
+      - key: CRON_SECRET
+        generateValue: true
+    disk:
+      name: mercato-data
+      mountPath: /app/data
+      sizeGB: 1
