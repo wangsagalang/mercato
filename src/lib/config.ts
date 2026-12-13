@@ -52,6 +52,14 @@ export function assertDeployConfig(env: Env = process.env): void {
   if (readOnlyMode(env)) return;
 
   const site = (env.NEXT_PUBLIC_SITE_URL ?? "").trim();
+  // Vercel has no persistent disk; never crash the portfolio deployment on
+  // env details. The health check reports the real runtime problem instead.
+  if (env.VERCEL) {
+    if (!site) {
+      console.warn("[mercato] NEXT_PUBLIC_SITE_URL is not set; using the Vercel domain fallback.");
+    }
+    return;
+  }
   // Unset must fail loudly: it silently produced localhost metadata and
   // skipped every check below.
   if (!site) {
