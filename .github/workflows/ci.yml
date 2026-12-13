@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      MERCATO_SEED_DEMO: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: E2E smoke
+        env:
+          CI: "true"
+        run: |
+          npm run start > /tmp/mercato.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000 > /dev/null; then break; fi
+            sleep 2
+          done
+          if ! curl -sf http://localhost:3000 > /dev/null; then
+            cat /tmp/mercato.log
+            exit 1
+          fi
+          npm run smoke
