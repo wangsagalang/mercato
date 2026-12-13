@@ -1,15 +1,26 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/** Platform health check: proves the database opens and is writable. */
+/**
+ * Platform health check. The database import is dynamic so a runtime problem
+ * (missing node:sqlite, missing demo DB) is reported instead of a blank 500.
+ */
 export async function GET() {
   try {
+    const { getDb } = await import("@/lib/db");
     getDb().prepare("SELECT 1").get();
-    return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: false }, { status: 503 });
+    return NextResponse.json({ ok: true, node: process.version });
+  } catch (error) {
+    return NextResponse.json(
+      {
+        ok: false,
+        node: process.version,
+        readOnly: process.env.MERCATO_READ_ONLY ?? null,
+        error: error instanceof Error ? error.message : String(error),
+      },
+      { status: 503 },
+    );
   }
 }
