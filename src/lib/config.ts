@@ -38,7 +38,10 @@ export function demoMode(env: Env = process.env): boolean {
  * Used for serverless hosts without a persistent disk.
  */
 export function readOnlyMode(env: Env = process.env): boolean {
-  return env.MERCATO_READ_ONLY === "true";
+  if (env.MERCATO_READ_ONLY === "true") return true;
+  if (env.MERCATO_READ_ONLY === "false") return false;
+  // Vercel has no persistent disk; default to the bundled read-only demo.
+  return Boolean(env.VERCEL);
 }
 
 /**

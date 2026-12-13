@@ -210,20 +210,20 @@ Build ini memakai SQLite dan menyimpan bukti laporan di disk. Deploy sebagai **s
 
 ### Demo read-only di Vercel (portofolio)
 
-Repo menyertakan `data/demo.db` (snapshot dataset contoh) dan aplikasi bisa berjalan read-only di Vercel:
+Di Vercel, mode read-only aktif **otomatis** (mendeteksi env `VERCEL`). Repo menyertakan `data/demo.db` (snapshot dataset contoh), jadi tidak perlu volume atau env tambahan.
 
 | Variabel | Nilai |
 |---|---|
-| `MERCATO_READ_ONLY` | `true` (wajib) |
+| `MERCATO_READ_ONLY` | otomatis `true` di Vercel; bisa dipaksa `false` bila perlu |
 | `NEXT_PUBLIC_SITE_URL` | opsional; fallback otomatis ke domain Vercel |
 | `DATABASE_PATH` | opsional; default `data/demo.db` |
 
-`TRUST_PROXY` dan `MERCATO_REQUIRE_API_KEY` tidak diperlukan di mode read-only (tidak ada rate limit atau key). Database demo selalu ikut di-trace ke function; set `MERCATO_READ_ONLY=true` untuk mengaktifkan mode ini.
+`TRUST_PROXY` dan `MERCATO_REQUIRE_API_KEY` tidak diperlukan di mode read-only (tidak ada rate limit atau key). Database demo selalu ikut di-trace ke function. Di host lain, set `MERCATO_READ_ONLY=true` untuk mengaktifkan mode ini.
 
 Yang aktif: beranda, ikhtisar, harga, detail, bandingkan, intelijen, asisten, dan API baca.
 Yang nonaktif: login, register, laporan komunitas, admin, alert, dan impor.
 
-Di Vercel: import repo, pilih Node 22.x, lalu isi `MERCATO_READ_ONLY=true` (env lain opsional). Health check: `/api/health`. Snapshot data tidak bertambah; banner tanggal akan menandai data sebagai histori.
+Di Vercel: import repo dan pilih Node 22.x; tidak ada env wajib. Health check: `/api/health`. Snapshot data tidak bertambah; banner tanggal akan menandai data sebagai histori.
 
 ```bash
 docker build -t mercato .

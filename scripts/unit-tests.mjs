@@ -105,6 +105,8 @@ await test("config: read-only mode is explicit", () => {
   assert.equal(readOnlyMode({}), false);
   assert.equal(readOnlyMode({ MERCATO_READ_ONLY: "true" }), true);
   assert.equal(readOnlyMode({ MERCATO_READ_ONLY: "false" }), false);
+  assert.equal(readOnlyMode({ VERCEL: "1" }), true);
+  assert.equal(readOnlyMode({ VERCEL: "1", MERCATO_READ_ONLY: "false" }), false);
   assert.equal(apiKeyRequired({ NODE_ENV: "production", MERCATO_READ_ONLY: "true" }), false);
 });
 
